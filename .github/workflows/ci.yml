@@ -1,0 +1,20 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            flags: ""
+          - os: macos-latest
+            flags: ""
+          - os: ubuntu-latest          # ThreadSanitizer: catches data races
+            flags: "-fsanitize=thread -g"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DCMAKE_CXX_FLAGS="${{ matrix.flags }}"
+      - run: cmake --build build
+      - run: ./build/ember-tests
